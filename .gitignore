@@ -3,3 +3,4 @@ semiprimes/
 __pycache__/
 cpp/build/
 .pytest_cache/
+.venv/
