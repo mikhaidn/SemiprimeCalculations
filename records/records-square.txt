@@ -1,4 +1,4 @@
-Square records n = m^2 for m in [2 .. 2533359616), where k = A047160(m)
+Square records n = m^2 for m in [2 .. 3992977408), where k = A047160(m)
 n, k, k^2 (A241922 value), and m where n = m^2
 ------------------------------------------------------------------
 4 0 0 m=2

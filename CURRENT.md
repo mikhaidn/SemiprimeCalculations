@@ -4,7 +4,7 @@ For each n this search finds the smallest delta >= 0 such that
 n - delta^2 is a semiprime. This file is written by the search itself;
 every number in it comes from a finished, checksummed segment.
 
-Updated:               2026-12-12T01:40:36Z
+Updated:               2026-12-12T02:05:25Z
 Code version:          893789cae9ad0138
 
 ## Exhaustive search over every n
@@ -94,9 +94,10 @@ For n = m^2 the answer reduces to a Goldbach partition of 2m with the
 largest spread, so m can be scanned directly and n reaches m^2.
 
 Scanned m from:        2
-Scanned m up to:       2533359616
-Equivalent n up to:    6417910943979667456
-Windows finished:      151
+Scanned m up to:       3992977408
+Equivalent n up to:    15943868580798398464
+Windows finished:      238
+64-bit limit on n:     m = 4294967295; above that n = m^2 needs more than 64 bits
 Largest delta:         7107
   occurring at m:      2117398594
   that is n:           4483376805873176836

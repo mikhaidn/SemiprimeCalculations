@@ -342,3 +342,23 @@ def test_status_cross_check_catches_a_mismatch():
     squares["records"] = [(2, 0), (4, 9)]
     agree, disagree = status.cross_check(band, squares)
     assert agree == 1 and disagree == [(16, 1, 9)]
+
+
+def test_square_payload_says_whether_n_still_fits_in_64_bits():
+    inside = squares.scan_m_range(2, 1000)
+    assert inside["n_fits_64_bit"] is True
+    beyond = squares.scan_m_range(squares.M_FITS_64, squares.M_FITS_64 + 4)
+    assert beyond["n_fits_64_bit"] is False
+    # Python itself does not overflow, so the answers there are still right.
+    m, k = beyond["records"][0]
+    assert m - k > 1 and (m - k) * (m + k) == m * m - k * k
+
+
+@pytest.mark.skipif(not os.path.exists(CPP_SQUARES), reason="C++ square scan not built")
+def test_cpp_square_scan_refuses_a_range_that_would_overflow(tmp_path):
+    out = str(tmp_path / "sq.json")
+    done = subprocess.run([CPP_SQUARES, "--lo-m", "2", "--hi-m", str(2**64 - 616),
+                           "--out", out], capture_output=True, text=True)
+    assert done.returncode == 2
+    assert "overflow" in done.stderr
+    assert not os.path.exists(out)

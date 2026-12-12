@@ -22,6 +22,11 @@ import numpy as np
 SQUARES_MAGIC = "semiprime-squares-v1"
 DEFAULT_MAX_K = 8192
 
+# n = m^2 fits in an unsigned 64-bit integer up to this m. Nothing in this
+# module needs that, because Python integers do not overflow, but anything that
+# reads an m out of here and squares it in a fixed-width language does.
+M_FITS_64 = 4294967295
+
 
 def odd_prime_flags(lo: int, hi: int) -> tuple[np.ndarray, int]:
     """Primality of the odd numbers in ``[lo, hi)``, plus the first odd covered."""
@@ -104,6 +109,7 @@ def scan_m_range(lo_m: int, hi_m: int, max_k: int = DEFAULT_MAX_K) -> dict:
         "hi_m": hi_m,
         "max_k": max_k,
         "engine": "python",
+        "n_fits_64_bit": hi_m <= M_FITS_64,
         "scanned": hi_m - lo_m,
         "records": [[m, k] for m, k in records],
         "k_histogram": {str(k): v for k, v in sorted(khist.items())},

@@ -183,6 +183,26 @@ int main(int argc, char** argv) {
     if (!hi_m || hi_m <= lo_m) { fprintf(stderr, "need --hi-m greater than --lo-m\n"); return 2; }
     if (threads < 1) threads = 1;
 
+    // This program never forms n = m^2. It works in m and k, and reports those,
+    // so nothing here wraps when m passes 2^32. Whoever turns an m into an n
+    // does need more than 64 bits above M_FITS_64, which is why the result says
+    // whether its range is inside that limit.
+    //
+    // Two things here would genuinely overflow, so they refuse rather than wrap.
+    if (hi_m + max_k + 2 < hi_m) {
+        fprintf(stderr, "--hi-m plus --max-k overflows a 64-bit integer\n");
+        return 2;
+    }
+    if (isqrt_u64(hi_m + max_k + 2) > 0xffffffffull) {
+        fprintf(stderr, "--hi-m is too large: the base primes would not fit in 32 bits\n");
+        return 2;
+    }
+    const uint64_t M_FITS_64 = 4294967295ull;  // m^2 <= 2^64-1 up to here
+    if (hi_m > M_FITS_64) {
+        fprintf(stderr, "note: m passes %llu in this range, so n = m^2 needs "
+                        "more than 64 bits\n", (unsigned long long)M_FITS_64);
+    }
+
     auto t0 = std::chrono::steady_clock::now();
     std::vector<uint32_t> primes = base_primes(uint32_t(isqrt_u64(hi_m + max_k + 2)) + 1);
     uint64_t jobs = (hi_m - lo_m + window - 1) / window;
@@ -244,6 +264,8 @@ int main(int argc, char** argv) {
     std::string json = "{\"lo_m\": " + std::to_string(lo_m) + ", \"hi_m\": " +
                        std::to_string(hi_m) + ", \"max_k\": " + std::to_string(max_k) +
                        ", \"engine\": \"cpp\", \"threads\": " + std::to_string(threads) +
+                       ", \"n_fits_64_bit\": " +
+                       std::string(hi_m <= M_FITS_64 ? "true" : "false") +
                        ", \"scanned\": " + std::to_string(scanned) + ", \"records\": [";
     for (size_t i = 0; i < records.size(); i++) {
         if (i) json += ", ";

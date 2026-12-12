@@ -186,6 +186,12 @@ always a reference implementation that needs no compiler.
   more is reported as unresolved rather than guessed. The largest so far is
   7107.
 - The lookback window is 4 million, which covers delta up to 2000.
+- n = m^2 passes what an unsigned 64-bit integer holds at m = 4,294,967,295, and
+  the square scan is at m = 3.19 billion. The scan itself works in m and k and
+  never forms m^2, so nothing here wraps, and the Python side is
+  arbitrary-precision; every window's result carries `n_fits_64_bit` so a reader
+  knows when its own arithmetic needs to be wider, and the C++ scan refuses the
+  two ranges where its own arithmetic would overflow rather than wrapping.
 - `code_version` hashes only the eight files that decide the output, so a change
   to the CLI or the runner does not invalidate a run. A change that does alter
   output causes the next run to recompute a finished segment and compare before

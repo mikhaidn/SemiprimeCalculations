@@ -128,6 +128,8 @@ def render(
             _line("Scanned m up to", squares["frontier_m"]),
             _line("Equivalent n up to", squares["frontier_m"] ** 2),
             _line("Windows finished", squares.get("windows", "see the manifest")),
+            _line("64-bit limit on n", "m = 4294967295; above that n = m^2 needs "
+                                       "more than 64 bits"),
         ]
         if largest:
             m, k = largest
