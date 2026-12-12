@@ -1,0 +1,18 @@
+{
+  "description": "Number of semiprimes below 10^k, as published, for an external check on the sieve's zero bucket.",
+  "source_id": "OEIS A066265",
+  "source_url": "https://oeis.org/A066265",
+  "source_definition": "a(n) = number of semiprimes < 10^n",
+  "retrieved": "2026-12-12",
+  "counts": {
+    "1": 3,
+    "2": 34,
+    "3": 299,
+    "4": 2625,
+    "5": 23378,
+    "6": 210035,
+    "7": 1904324,
+    "8": 17427258,
+    "9": 160788536
+  }
+}

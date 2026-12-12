@@ -1,0 +1,3 @@
+A100570, numbers that are not the sum of a square and a semiprime
+searched exhaustively over [5 .. 8589934592)
+1, 2, 3, 12, 17, 28, 32, 72, 108, 117, 297, 657
