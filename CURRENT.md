@@ -7,6 +7,15 @@ every number in it comes from a finished, checksummed segment.
 Updated:               2026-12-12T02:05:25Z
 Code version:          893789cae9ad0138
 
+## Findings so far
+
+![Record delta against n](CURRENT-records.svg)
+
+1. **Squares hold every record from n = 817216 on**: the last 17 of 41 records up to n = 8.59e9 are perfect squares. The last record that is not a square is n = 426364 (delta 91). Why squares: n - k^2 = (m-k)(m+k) is already factored, so it is a semiprime only when m-k and m+k are both prime, which is far rarer than an arbitrary number being a semiprime.
+2. **No new numbers without a delta.** Only 12 n are not a square plus a semiprime, the largest being 657; nothing from there to n = 8.59e9 joins them (A100570, checked exhaustively).
+3. **Square records avoid m divisible by 3**: 61 of 61 have 3 not dividing m. Why: if 3 divides neither m nor k, it divides m^2 - k^2, so one factor must be 3 itself. For such m only every third delta can work, so they wait longest for a hit, which is also why every record delta past the first few is a multiple of 3.
+4. **Record deltas grow like about (ln n)^3.4** (delta = 0.0192 * (ln n)^3.38, least squares on log delta against log ln n over the 62 records from n = 1000 up). A Cramer-style heuristic for squares gives about (ln n)^3: each delta succeeds with probability near 1/(ln n)^2, and the longest losing run among about sqrt(n) tries adds one more ln n. This is a description of the data, not a proof.
+
 ## Exhaustive search over every n
 
 Searched from:         5

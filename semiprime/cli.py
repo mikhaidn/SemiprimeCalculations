@@ -195,8 +195,7 @@ def _has_run(directory: str | None) -> bool:
     )
 
 
-def current_text(band_dir: str | None, squares_dir: str | None, check: bool = False) -> str:
-    """The text of the current-state file for one or both kinds of run."""
+def _load_totals(band_dir: str | None, squares_dir: str | None, check: bool):
     band = squares_totals = None
     code = None
     if _has_run(band_dir):
@@ -207,38 +206,65 @@ def current_text(band_dir: str | None, squares_dir: str | None, check: bool = Fa
         srun = _open_run(squares_dir)
         squares_totals = manifest.merge_squares(srun, check=check)
         code = code or srun.data.get("code_version")
-    return status.render(band, squares_totals, code_version=code)
+    return band, squares_totals, code
+
+
+def plot_path(path: str) -> str:
+    """The plot that goes with a current-state file: CURRENT.md -> CURRENT-records.svg."""
+    return os.path.splitext(path)[0] + "-records.svg"
+
+
+def current_text(band_dir: str | None, squares_dir: str | None, check: bool = False,
+                 plot_name: str | None = None) -> str:
+    """The text of the current-state file for one or both kinds of run."""
+    band, squares_totals, code = _load_totals(band_dir, squares_dir, check)
+    return status.render(band, squares_totals, code_version=code, plot_name=plot_name)
+
+
+def _write_atomic(path: str, text: str) -> None:
+    directory = os.path.dirname(os.path.abspath(path))
+    os.makedirs(directory, exist_ok=True)
+    tmp = path + ".tmp"
+    with open(tmp, "w") as fh:
+        fh.write(text)
+        fh.flush()
+        os.fsync(fh.fileno())
+    os.replace(tmp, path)
+
+
+def _read(path: str) -> str:
+    if os.path.exists(path):
+        with open(path) as fh:
+            return fh.read()
+    return ""
 
 
 def write_current(path: str, band_dir: str | None, squares_dir: str | None,
                   check: bool = False) -> bool:
-    """Rewrite the current-state file; True when its contents changed.
+    """Rewrite the current-state file and its plot; True when either changed.
 
     Only the timestamp line differs when nothing has moved, so that line is
     ignored when deciding whether anything changed. The caller can then commit
-    only on a real change.
+    only on a real change. The plot has no timestamp.
     """
-    text = current_text(band_dir, squares_dir, check=check)
+    band, squares_totals, code = _load_totals(band_dir, squares_dir, check)
+    svg_path = plot_path(path)
+    svg = status.records_svg(band, squares_totals)
+    text = status.render(band, squares_totals, code_version=code,
+                         plot_name=os.path.basename(svg_path) if svg else None)
 
     def without_stamp(body: str) -> str:
         return "\n".join(
             line for line in body.splitlines() if not line.startswith("Updated:")
         )
 
-    old = ""
-    if os.path.exists(path):
-        with open(path) as fh:
-            old = fh.read()
+    old = _read(path)
     changed = without_stamp(old) != without_stamp(text)
     if changed or not old:
-        directory = os.path.dirname(os.path.abspath(path))
-        os.makedirs(directory, exist_ok=True)
-        tmp = path + ".tmp"
-        with open(tmp, "w") as fh:
-            fh.write(text)
-            fh.flush()
-            os.fsync(fh.fileno())
-        os.replace(tmp, path)
+        _write_atomic(path, text)
+    if svg and _read(svg_path) != svg:
+        _write_atomic(svg_path, svg)
+        changed = True
     return changed
 
 

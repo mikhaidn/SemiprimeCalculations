@@ -57,9 +57,10 @@ What it does differently:
   with the largest spread, which costs a square root of the work, so that scan
   reaches n near 6*10^18.
 
-`CURRENT.md` is the current state: how far each search has got, the record
+`CURRENT.md` is the current state: what the results show so far, with a plot
+(`CURRENT-records.svg`), then how far each search has got, the record
 progression, the numbers that are not a square plus a semiprime, and the
-digests. It is rewritten by the search itself.
+digests. It is rewritten by the search itself, findings included.
 
 Where the two implementations have been compared they agree: the 2^28 and 2^30
 results in `Summary of 2^28 results` and `results-november-m1max64gb.txt` are

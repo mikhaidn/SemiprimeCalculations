@@ -8,6 +8,7 @@ OEIS value.
 from __future__ import annotations
 
 import json
+import math
 import os
 import subprocess
 import sys
@@ -342,6 +343,47 @@ def test_status_cross_check_catches_a_mismatch():
     squares["records"] = [(2, 0), (4, 9)]
     agree, disagree = status.cross_check(band, squares)
     assert agree == 1 and disagree == [(16, 1, 9)]
+
+
+def test_findings_follow_the_records_rather_than_going_stale():
+    from semiprime import status
+    band = {"records": [(1152, 19), (426364, 91), (817216, 93), (1240996, 117)],
+            "exceptions": [], "frontier": 2_000_000}
+    squares = {"records": [(904, 93), (1114, 117), (1691, 120)], "frontier_m": 2000}
+    text = "\n".join(status.findings(band, squares))
+    assert "Squares hold every record from n = 817216 on" in text
+    assert "last 2 of 4" in text and "n = 426364 (delta 91)" in text
+    assert "3 of 3 have 3 not dividing m" in text
+    # A non-square record arriving later must change the sentence, not hide.
+    band["records"].append((1500000, 130))
+    text = "\n".join(status.findings(band, squares))
+    assert "The current record, n = 1500000 (delta 130), is not a square" in text
+    assert "Squares hold" not in text
+
+
+def test_growth_fit_recovers_a_known_power():
+    from semiprime import status
+    points = [(n, round(0.5 * math.log(n) ** 3), False) for n in (10**4, 10**6, 10**9, 10**12)]
+    c, a, count = status.growth_fit(points)
+    assert count == 4 and abs(a - 3) < 0.02 and abs(c - 0.5) < 0.05
+
+
+def test_current_file_links_a_plot_written_beside_it(tmp_path):
+    from semiprime import cli
+    run = manifest.Run.open(str(tmp_path / "band"), start=5, segment_width=1 << 16,
+                            lookback=4_000_000)
+    for index in range(2):
+        lo, hi = run.segment_bounds(index)
+        manifest.write_json_atomic(run.segment_path(index),
+                                   engine.run_segment(lo, hi, run.lookback))
+        run.record(index, "python")
+    out = str(tmp_path / "CURRENT.md")
+    assert cli.write_current(out, str(tmp_path / "band"), None)
+    svg = tmp_path / "CURRENT-records.svg"
+    assert svg.exists() and svg.read_text().startswith("<svg")
+    assert "![Record delta against n](CURRENT-records.svg)" in open(out).read()
+    # Nothing moved, so nothing changed: the plot carries no timestamp.
+    assert not cli.write_current(out, str(tmp_path / "band"), None)
 
 
 def test_square_payload_says_whether_n_still_fits_in_64_bits():
